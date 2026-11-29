@@ -1,11 +1,7 @@
 package com.jettcodes.auth.controller;
 
-import java.util.List;
-import java.util.Map;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,12 +26,18 @@ public class AuthController {
         private final IAuthService authService;
         private final GoogleAuthService googleAuthService;
         private final FacebookAuthService facebookAuthService;
+        private final JwtService jwtService;
 
         @PostMapping("/signup")
-        public ResponseEntity<Map<String, String>> signup(@RequestBody Auth auth) {
-                authService.signup(auth);
+        public ResponseEntity<LoginResponse> signup(@RequestBody Auth auth) {
+                Auth createdAuth = authService.signup(auth);
                 return ResponseEntity.status(HttpStatus.CREATED)
-                                .body(Map.of("message", "Account created successfully"));
+                                .body(new LoginResponse(
+                                                true,
+                                                "Account created successfully",
+                                                jwtService.generateToken(createdAuth.getEmail()),
+                                                "Bearer",
+                                                JwtService.TOKEN_TTL_SECONDS));
         }
 
         @PostMapping("/login")
